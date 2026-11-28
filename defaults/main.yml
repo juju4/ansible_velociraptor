@@ -5,7 +5,7 @@ velociraptor_server: false
 # only if patch version and difference in versions used in download url
 # leave undefined or empty else
 # renovate: datasource=github-tags depName=Velocidex/velociraptor
-velociraptor_github_version: v0.76.5
+velociraptor_github_version: 'v0.76.5'
 velociraptor_version_topdir: "{{ velociraptor_github_version | regex_replace('^v([0-9]+\\.[0-9]+).*', 'v\\1') }}"
 velociraptor_version_patch: "{{ velociraptor_github_version }}"
 velociraptor_use_musl: false
