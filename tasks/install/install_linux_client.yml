@@ -19,7 +19,7 @@
     mode: '0750'
   environment: "{{ proxy_env | default(omit) }}"
   when:
-    - not velociraptor_url | regex_search('(?i).gz$')
+    - velociraptor_url | regex_search('(?i).gz$') | length == 0
 
 - name: "Install Linux Client | Download velociraptor binary (gz)"
   ansible.builtin.unarchive:
@@ -31,7 +31,7 @@
     remote_src: true
   environment: "{{ proxy_env | default(omit) }}"
   when:
-    - velociraptor_url | regex_search('(?i).gz$')
+    - velociraptor_url | regex_search('(?i).gz$') | length > 0
 
 - name: "Install Linux Client | Copy velociraptor client config"
   ansible.builtin.copy:

@@ -31,7 +31,7 @@
   notify:
     - Restart velociraptor-server
   when:
-    - not velociraptor_url | regex_search('(?i).gz$')
+    - velociraptor_url | regex_search('(?i).gz$') | length == 0
 
 - name: "Install Server | Download Velociraptor Binary (gz)"
   ansible.builtin.unarchive:
@@ -45,7 +45,7 @@
   notify:
     - Restart velociraptor-server
   when:
-    - velociraptor_url | regex_search('(?i).gz$')
+    - velociraptor_url | regex_search('(?i).gz$') | length > 0
 
 - name: "Install Server | Generate Velociraptor Server Config"
   ansible.builtin.shell: "{{ velociraptor_dir }}/velociraptor config generate --merge \
