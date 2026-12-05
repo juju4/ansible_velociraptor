@@ -18,6 +18,32 @@
     group: root
     mode: '0750'
   environment: "{{ proxy_env | default(omit) }}"
+  when:
+    - velociraptor_url | regex_search('(?i).gz$') | length == 0
+
+- name: Archive
+  when:
+    - velociraptor_url | regex_search('(?i).gz$') | length > 0
+  block:
+    - name: "Install Linux Client | Download velociraptor binary (gz)"
+      ansible.builtin.get_url:
+        url: "{{ velociraptor_url }}"
+        dest: "{{ velociraptor_dir }}"
+        owner: root
+        group: root
+        mode: '0750'
+      environment: "{{ proxy_env | default(omit) }}"
+    - name: "Install Linux Client | Gunzip Velociraptor Binary"
+      ansible.builtin.command:
+        cmd: "gunzip -c {{ velociraptor_dir }}/{{ velociraptor_url | basename }} > {{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+      args:
+        chdir: "{{ velociraptor_dir }}"
+        creates: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+    - name: "Install Server | Symlink"
+      ansible.builtin.file:
+        src: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+        dest: "{{ velociraptor_dir }}/velociraptor"
+        state: link
 
 - name: "Install Linux Client | Copy velociraptor client config"
   ansible.builtin.copy:
