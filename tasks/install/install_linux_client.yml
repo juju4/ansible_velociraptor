@@ -26,17 +26,22 @@
     - velociraptor_url | regex_search('(?i).gz$') | length > 0
   block:
     - name: "Install Linux Client | Download velociraptor binary (gz)"
-      ansible.builtin.unarchive:
+      ansible.builtin.get_url:
         src: "{{ velociraptor_url }}"
         dest: "{{ velociraptor_dir }}"
         owner: root
         group: root
         mode: '0750'
-        remote_src: true
       environment: "{{ proxy_env | default(omit) }}"
+    - name: "Install Linux Client | Gunzip Velociraptor Binary"
+      ansible.builtin.command:
+        cmd: "gunzip -c {{ velociraptor_dir }}/{{ velociraptor_url | basename }} > {{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+      args:
+        chdir: "{{ velociraptor_dir }}"
+        creates: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
     - name: "Install Server | Symlink"
       ansible.builtin.file:
-        src: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+        src: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
         dest: "{{ velociraptor_dir }}/velociraptor"
         state: link
 
