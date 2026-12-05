@@ -39,7 +39,7 @@
   block:
     - name: "Install Server | Download Velociraptor Binary (gz)"
       ansible.builtin.get_url:
-        src: "{{ velociraptor_url }}"
+        url: "{{ velociraptor_url }}"
         dest: "{{ velociraptor_dir }}"
         owner: root
         group: root
