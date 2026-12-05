@@ -30,6 +30,22 @@
   environment: "{{ proxy_env | default(omit) }}"
   notify:
     - Restart velociraptor-server
+  when:
+    - not velociraptor_url | regex_search('(?i).gz$')
+
+- name: "Install Server | Download Velociraptor Binary (gz)"
+  ansible.builtin.unarchive:
+    src: "{{ velociraptor_url }}"
+    dest: "{{ velociraptor_dir }}/velociraptor"
+    owner: root
+    group: root
+    mode: '0750'
+    remote_src: true
+  environment: "{{ proxy_env | default(omit) }}"
+  notify:
+    - Restart velociraptor-server
+  when:
+    - velociraptor_url | regex_search('(?i).gz$')
 
 - name: "Install Server | Generate Velociraptor Server Config"
   ansible.builtin.shell: "{{ velociraptor_dir }}/velociraptor config generate --merge \
