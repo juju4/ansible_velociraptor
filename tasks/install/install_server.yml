@@ -30,6 +30,40 @@
   environment: "{{ proxy_env | default(omit) }}"
   notify:
     - Restart velociraptor-server
+  when:
+    - velociraptor_url | regex_search('(?i).gz$') | length == 0
+
+- name: Archive
+  when:
+    - velociraptor_url | regex_search('(?i).gz$') | length > 0
+  block:
+    - name: "Install Server | Download Velociraptor Binary (gz)"
+      ansible.builtin.get_url:
+        url: "{{ velociraptor_url }}"
+        dest: "{{ velociraptor_dir }}"
+        owner: root
+        group: root
+        mode: '0750'
+      environment: "{{ proxy_env | default(omit) }}"
+    - name: "Install Server | Gunzip Velociraptor Binary"
+      ansible.builtin.shell:
+        cmd: "gunzip -c {{ velociraptor_dir }}/{{ velociraptor_url | basename }} > {{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+      args:
+        chdir: "{{ velociraptor_dir }}"
+        creates: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+    - name: "Install Server | Ensure right permissions for Velociraptor Binary"
+      ansible.builtin.file:
+        path: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+        owner: root
+        group: root
+        mode: '0750'
+    - name: "Install Server | Symlink"
+      ansible.builtin.file:
+        src: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+        dest: "{{ velociraptor_dir }}/velociraptor"
+        state: link
+      notify:
+        - Restart velociraptor-server
 
 - name: "Install Server | Generate Velociraptor Server Config"
   ansible.builtin.shell: "{{ velociraptor_dir }}/velociraptor config generate --merge \
@@ -70,7 +104,7 @@
   args:
     creates: "{{ velociraptor_config_dir }}/server.config.yaml"
   register: server_config
-  failed_when: "server_config.stderr is defined and 'Invalid merge patch' in server_config.stderr"
+  failed_when: "server_config.stderr is defined and ('Invalid merge patch' in server_config.stderr or 'Permission denied' in server_config.stderr)"
   notify:
     - Restart velociraptor-server
 
