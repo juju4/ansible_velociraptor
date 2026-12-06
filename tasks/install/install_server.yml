@@ -46,7 +46,7 @@
         mode: '0750'
       environment: "{{ proxy_env | default(omit) }}"
     - name: "Install Server | Gunzip Velociraptor Binary"
-      ansible.builtin.command:
+      ansible.builtin.shell:
         cmd: "gunzip -c {{ velociraptor_dir }}/{{ velociraptor_url | basename }} > {{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
       args:
         chdir: "{{ velociraptor_dir }}"
