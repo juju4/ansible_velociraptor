@@ -39,6 +39,12 @@
       args:
         chdir: "{{ velociraptor_dir }}"
         creates: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+    - name: "Install Linux Client | Ensure right permissions for Velociraptor Binary"
+      ansible.builtin.file:
+        path: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+        owner: root
+        group: root
+        mode: '0750'
     - name: "Install Server | Symlink"
       ansible.builtin.file:
         src: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"

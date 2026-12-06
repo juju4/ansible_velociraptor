@@ -51,6 +51,12 @@
       args:
         chdir: "{{ velociraptor_dir }}"
         creates: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+    - name: "Install Server | Ensure right permissions for Velociraptor Binary"
+      ansible.builtin.file:
+        path: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
+        owner: root
+        group: root
+        mode: '0750'
     - name: "Install Server | Symlink"
       ansible.builtin.file:
         src: "{{ velociraptor_dir }}/{{ velociraptor_url | basename | regex_replace('.gz$', '') }}"
@@ -98,7 +104,7 @@
   args:
     creates: "{{ velociraptor_config_dir }}/server.config.yaml"
   register: server_config
-  failed_when: "server_config.stderr is defined and 'Invalid merge patch' in server_config.stderr"
+  failed_when: "server_config.stderr is defined and ('Invalid merge patch' in server_config.stderr or 'Permission denied' in server_config.stderr)"
   notify:
     - Restart velociraptor-server
 
